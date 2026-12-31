@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORBIT — Scientific Calculator</title>
+<style>
+:root{--bg:#080d17;--panel:#101a2a;--panel2:#142238;--line:#263a55;--text:#edf5ff;--muted:#8fa4bf;--accent:#69e6d0;--accent2:#8ea8ff;--orange:#ffbd78}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 0%,#172b43 0,transparent 42%),radial-gradient(ellipse at 100% 100%,#18213c 0,transparent 40%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,Segoe UI,Arial;display:grid;place-items:center;padding:22px}
+.app{width:min(1050px,100%);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(245px,.7fr);gap:16px}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border:1px solid #3b6b7d;border-radius:13px;display:grid;place-items:center;color:var(--accent);font-size:22px;background:#112a39;box-shadow:0 0 24px #46d9c522}h1{font-size:22px;letter-spacing:4px;margin:0}header p{margin:3px 0 0;color:var(--muted);font-size:12px;letter-spacing:1px}.top-actions{display:flex;gap:8px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);color:var(--text);background:var(--panel2);border-radius:11px;padding:10px 12px;transition:.15s}button:hover{border-color:#5e9d9c;background:#1b3047}button:active{transform:scale(.97)}
+.main,.side{background:linear-gradient(160deg,#121e30,#0e1725);border:1px solid var(--line);border-radius:20px;padding:17px;box-shadow:0 22px 70px #0005}
+.display{background:#091321;border:1px solid #233a53;border-radius:15px;padding:17px 18px;margin-bottom:13px;min-height:128px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;letter-spacing:1.4px}.expression{font-size:clamp(18px,3vw,27px);text-align:right;white-space:nowrap;overflow-x:auto;color:#b8cce3;min-height:36px;padding:10px 0 3px;scrollbar-width:thin}
+.result{font-size:clamp(30px,5vw,43px);text-align:right;font-weight:650;letter-spacing:-1.5px;overflow-x:auto;white-space:nowrap;color:#f3fbff}
+.modes{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}.mode{font-size:12px;padding:7px 12px;border-radius:999px}.mode.active{background:#16443f;border-color:#3b9c8b;color:#8ef4dc}
+.keys{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.key{height:51px;font-size:16px;font-weight:550;background:#17263a;border-color:#2b405a}.key.fn{color:#9fb9ff;background:#15233b}.key.op{color:var(--accent);background:#12302f;border-color:#27534f}.key.danger{color:#ff9c9c;background:#351f2b;border-color:#633143}.key.equals{background:linear-gradient(135deg,#237f78,#326d9e);border-color:#4aa99c;color:white;font-size:20px}.key.zero{grid-column:span 2}
+.side h2{font-size:13px;letter-spacing:2px;color:#9bb3cb;margin:2px 0 12px}.side-section{border-bottom:1px solid #24364c;padding-bottom:14px;margin-bottom:14px}.side-section:last-child{border:0;margin:0;padding:0}
+.history{display:flex;flex-direction:column;gap:7px;max-height:210px;overflow:auto}.hist{padding:9px 10px;text-align:right;border-radius:9px;background:#0b1523;border:1px solid #1f3045}.hist small{display:block;color:var(--muted);font-size:11px}.hist strong{font-size:15px;color:#dffbf5}
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.tools button{font-size:12px;text-align:left;padding:10px}.hint{font-size:12px;color:var(--muted);line-height:1.6}.status{font-size:11px;color:var(--muted);margin-top:12px;display:flex;justify-content:space-between}
+@media(max-width:760px){body{padding:10px}.app{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:14px}.side-section{margin:0}.keys{gap:6px}.key{height:48px}.main,.side{padding:12px}header{align-items:flex-start}}
+@media(max-width:420px){.key{height:44px;font-size:14px}.side{grid-template-columns:1fr}.top-actions button{padding:8px}.logo{width:36px;height:36px}}
+</style></head>
+<body>
+<div class="app">
+<header><div class="brand"><div class="logo">∑</div><div><h1>ORBIT</h1><p>SCIENTIFIC CALCULATOR · PRECISION MODE</p></div></div><div class="top-actions"><button id="angle">DEG</button><button id="theme">◐</button></div></header>
+<section class="main">
+<div class="display"><div class="meta"><span>INPUT</span><span id="memory">MEM · EMPTY</span></div><div class="expression" id="expr">0</div><div class="result" id="result">0</div></div>
+<div class="modes"><button class="mode active" id="basicMode">BASIC</button><button class="mode" id="sciMode">SCIENTIFIC</button><button class="mode" id="constantsMode">CONSTANTS</button></div>
+<div class="keys" id="keys">
+<button class="key danger" data-action="clear">AC</button><button class="key danger" data-action="back">⌫</button><button class="key fn" data-insert="(">(</button><button class="key fn" data-insert=")">)</button><button class="key op" data-insert="÷">÷</button>
+<button class="key fn" data-insert="sin(">sin</button><button class="key fn" data-insert="cos(">cos</button><button class="key fn" data-insert="tan(">tan</button><button class="key fn" data-insert="√(">√</button><button class="key op" data-insert="×">×</button>
+<button class="key fn" data-insert="ln(">ln</button><button class="key fn" data-insert="log(">log</button><button class="key fn" data-insert="^2">x²</button><button class="key fn" data-insert="^">xʸ</button><button class="key op" data-insert="−">−</button>
+<button class="key" data-insert="7">7</button><button class="key" data-insert="8">8</button><button class="key" data-insert="9">9</button><button class="key fn" data-insert="π">π</button><button class="key op" data-insert="+">+</button>
+<button class="key" data-insert="4">4</button><button class="key" data-insert="5">5</button><button class="key" data-insert="6">6</button><button class="key fn" data-insert="e">e</button><button class="key fn" data-insert="!">n!</button>
+<button class="key" data-insert="1">1</button><button class="key" data-insert="2">2</button><button class="key" data-insert="3">3</button><button class="key fn" data-insert="Ans">Ans</button><button class="key fn" data-insert="%">%</button>
+<button class="key zero" data-insert="0">0</button><button class="key" data-insert=".">.</button><button class="key equals" data-action="equals">=</button>
+</div><div class="status"><span>Keyboard supported · Enter to calculate</span><span id="state">READY</span></div>
+</section>
+<aside class="side">
+<div class="side-section"><h2>CONSTANTS</h2><div class="tools">
+<button data-insert="π">π · Pi</button><button data-insert="e">e · Euler</button><button data-insert="c">c · Light speed</button><button data-insert="G">G · Gravity</button><button data-insert="h">h · Planck</button><button data-insert="kB">kB · Boltzmann</button>
+</div></div>
+<div class="side-section"><h2>HISTORY <button id="clearHistory" style="float:right;padding:3px 7px;font-size:10px">CLEAR</button></h2><div class="history" id="history"><div class="hint">Your calculations will appear here.</div></div></div>
+<div class="side-section"><h2>QUICK TOOLS</h2><div class="tools"><button data-insert="abs(">Absolute value</button><button data-insert="round(">Round</button><button data-insert="floor(">Floor</button><button data-insert="ceil(">Ceiling</button><button data-insert="asin(">sin⁻¹</button><button data-insert="acos(">cos⁻¹</button><button data-insert="atan(">tan⁻¹</button><button data-insert="10^(">10ˣ</button></div></div>
+<div class="hint">Scientific functions use DEG by default. Switch to RAD for radians. Constants use SI values. This is a learning calculator; floating-point results may have small rounding errors.</div>
+</aside>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),exprEl=$('expr'),resEl=$('result'),keys=$('keys');
+let input='',answer=0,deg=true,scientific=true,history=[],memory=0;
+const constants={π:Math.PI,e:Math.E,c:299792458,G:9.80665,h:6.62607015e-34,kB:1.380649e-23};
+function show(){exprEl.textContent=input||'0';}
+function insert(s){input+=s;show();$('state').textContent='EDITING';}
+function factorial(n){if(!Number.isInteger(n)||n<0||n>170)throw Error('Factorial needs an integer from 0 to 170');let v=1;for(let i=2;i<=n;i++)v*=i;return v}
+function evaluate(raw){
+ let s=raw.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/Ans/g,'('+answer+')');
+ s=s.replace(/\b(sin|cos|tan|asin|acos|atan)\(/g,(_,f)=>'F_'+f+'(');
+ s=s.replace(/√\(/g,'sqrt(').replace(/\bln\(/g,'logNatural(').replace(/\blog\(/g,'log10(');
+ s=s.replace(/\^/g,'**').replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
+ s=s.replace(/(\d+(?:\.\d+)?|\))!/g,'fact($1)');
+ s=s.replace(/\b(π|e|c|G|h|kB)\b/g,m=>String(constants[m]));
+ s=s.replace(/\bF_(sin|cos|tan|asin|acos|atan)\(/g,(_,f)=>'trig_'+f+'(');
+ s=s.replace(/\bsqrt\(/g,'Math.sqrt(').replace(/\blogNatural\(/g,'Math.log(').replace(/\blog10\(/g,'Math.log10(');
+ s=s.replace(/\b(abs|round|floor|ceil)\(/g,(_,f)=>'Math.'+f+'(');
+ s=s.replace(/\btrig_(sin|cos|tan|asin|acos|atan)\(/g,(_,f)=>'TRIG.'+f+'(');
+ if(!/^[0-9+\-*/().,\sA-Za-z_]*$/.test(s))throw Error('Unsupported expression');
+ if(/\b(?:constructor|prototype|window|document|eval|Function|globalThis)\b/.test(s))throw Error('Invalid expression');
+ const TRIG={sin:x=>Math.sin(deg?x*Math.PI/180:x),cos:x=>Math.cos(deg?x*Math.PI/180:x),tan:x=>Math.tan(deg?x*Math.PI/180:x),asin:x=>deg?Math.asin(x)*180/Math.PI:Math.asin(x),acos:x=>deg?Math.acos(x)*180/Math.PI:Math.acos(x),atan:x=>deg?Math.atan(x)*180/Math.PI:Math.atan(x)};
+ const fn=Function('TRIG','fact','return ('+s+')');
+ const v=fn(TRIG,factorial);if(typeof v!=='number'||!Number.isFinite(v))throw Error('Result is not a finite number');return v;
+}
+function calculate(){if(!input)return;try{let v=evaluate(input);answer=v;resEl.textContent=Number(v.toPrecision(12)).toString();$('state').textContent='SUCCESS';history.unshift({e:input,v:resEl.textContent});history=history.slice(0,12);renderHistory()}catch(err){resEl.textContent='Error';$('state').textContent=err.message}}
+function renderHistory(){$('history').innerHTML=history.length?'':'<div class="hint">Your calculations will appear here.</div>';history.forEach(item=>{let d=document.createElement('button');d.className='hist';d.innerHTML='<small></small><strong></strong>';d.querySelector('small').textContent=item.e;d.querySelector('strong').textContent=item.v;d.onclick=()=>{input=item.e;show();resEl.textContent=item.v};$('history').appendChild(d)})}
+keys.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.action==='clear'){input='';resEl.textContent='0';show();$('state').textContent='CLEARED'}else if(b.dataset.action==='back'){input=input.slice(0,-1);show()}else if(b.dataset.action==='equals')calculate();else if(b.dataset.insert)insert(b.dataset.insert)});
+document.querySelectorAll('[data-insert]').forEach(b=>{if(b.closest('#keys'))return;b.addEventListener('click',()=>insert(b.dataset.insert))});
+$('angle').onclick=()=>{deg=!deg;$('angle').textContent=deg?'DEG':'RAD'};
+$('basicMode').onclick=()=>{scientific=false;$('sciMode').classList.remove('active');$('basicMode').classList.add('active');keys.querySelectorAll('.fn').forEach((b,i)=>b.style.display=scientific?'':'')};
+$('sciMode').onclick=()=>{scientific=true;$('basicMode').classList.remove('active');$('sciMode').classList.add('active');keys.querySelectorAll('.fn').forEach(b=>b.style.display='')};
+$('constantsMode').onclick=()=>{input='π';show();$('state').textContent='CONSTANT SELECTED'};
+$('clearHistory').onclick=()=>{history=[];renderHistory()};
+$('theme').onclick=()=>{document.body.classList.toggle('light');let light=document.body.classList.contains('light');document.body.style.background=light?'#eaf0f7':'radial-gradient(ellipse at 15% 0%,#172b43 0,transparent 42%),radial-gradient(ellipse at 100% 100%,#18213c 0,transparent 40%),var(--bg)';document.body.style.color=light?'#15253a':'var(--text)'};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='Enter'||e.key==='='){e.preventDefault();calculate()}else if(e.key==='Backspace'){input=input.slice(0,-1);show()}else if(e.key==='Escape'){input='';resEl.textContent='0';show()}else if(/^[0-9.+\-*/()%()]$/.test(e.key)){insert(e.key)}});
+show();
+})();
+</script>
+</body></html>
